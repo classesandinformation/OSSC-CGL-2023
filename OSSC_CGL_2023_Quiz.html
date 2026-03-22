@@ -1,0 +1,1179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>OSSC CGL 2023 – Practice Quiz</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&family=Lora:wght@500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --primary: #D97706;
+    --primary-dark: #B45309;
+    --primary-light: #FEF3C7;
+    --bg: #FFFBF0;
+    --card: #FFFFFF;
+    --text: #1C1917;
+    --muted: #78716C;
+    --border: #E7E5E4;
+    --correct: #16A34A;
+    --correct-bg: #DCFCE7;
+    --wrong: #DC2626;
+    --wrong-bg: #FEE2E2;
+    --shadow: 0 2px 12px rgba(0,0,0,0.08);
+    --radius: 14px;
+  }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html { font-size: 16px; }
+  body {
+    font-family: 'Nunito', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    -webkit-font-smoothing: antialiased;
+  }
+  #app { max-width: 480px; margin: 0 auto; min-height: 100vh; display: flex; flex-direction: column; position: relative; }
+
+  /* ── TOP BAR ── */
+  #topbar {
+    position: sticky; top: 0; z-index: 50;
+    background: var(--card);
+    border-bottom: 1px solid var(--border);
+    padding: 10px 16px 0;
+    box-shadow: 0 1px 8px rgba(0,0,0,0.06);
+  }
+  .topbar-row { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
+  .quiz-title { font-family: 'Lora', serif; font-weight: 600; font-size: 0.8rem; color: var(--primary-dark); letter-spacing: 0.3px; }
+  .q-counter { font-weight: 800; font-size: 0.9rem; color: var(--text); }
+  .q-counter span { color: var(--muted); font-weight: 600; }
+  .section-badge {
+    display: inline-block; font-size: 0.65rem; font-weight: 700; letter-spacing: 0.5px;
+    text-transform: uppercase; background: var(--primary-light); color: var(--primary-dark);
+    padding: 3px 8px; border-radius: 20px; margin-bottom: 8px;
+  }
+  .progress-bar { height: 3px; background: #E7E5E4; border-radius: 2px; overflow: hidden; }
+  .progress-fill { height: 100%; background: linear-gradient(90deg, var(--primary), #F59E0B); border-radius: 2px; transition: width 0.35s ease; }
+
+  /* ── SCROLL AREA ── */
+  #scroll-area { flex: 1; overflow-y: auto; padding: 16px 16px 160px; }
+
+  /* ── CONTEXT CARD ── */
+  .context-card {
+    background: #FFFBEB; border: 1.5px solid #FDE68A; border-radius: var(--radius);
+    padding: 12px 14px; margin-bottom: 14px; font-size: 0.82rem; line-height: 1.55;
+  }
+  .context-card h4 { font-size: 0.75rem; font-weight: 800; color: var(--primary-dark); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 8px; }
+  .context-card table { width: 100%; border-collapse: collapse; font-size: 0.75rem; margin-top: 6px; }
+  .context-card th { background: #FDE68A; padding: 5px 6px; text-align: center; font-weight: 700; }
+  .context-card td { padding: 4px 6px; border: 1px solid #FDE68A; text-align: center; }
+  .context-card tr:nth-child(even) td { background: #FFFDE7; }
+  .context-card p { margin-bottom: 4px; }
+  .context-card strong { color: var(--primary-dark); }
+
+  /* ── QUESTION CARD ── */
+  .q-card {
+    background: var(--card); border-radius: var(--radius);
+    box-shadow: var(--shadow); padding: 18px 16px; margin-bottom: 14px;
+    animation: slideIn 0.25s ease;
+  }
+  @keyframes slideIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+  .q-num { font-size: 0.72rem; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 8px; }
+  .q-text { font-size: 0.97rem; font-weight: 700; line-height: 1.5; color: var(--text); }
+
+  /* ── OPTIONS ── */
+  .options { display: flex; flex-direction: column; gap: 10px; }
+  .opt-btn {
+    display: flex; align-items: flex-start; gap: 10px;
+    background: #FAFAF9; border: 1.5px solid var(--border);
+    border-radius: 10px; padding: 12px 14px;
+    font-family: 'Nunito', sans-serif; font-size: 0.9rem; font-weight: 600;
+    color: var(--text); cursor: pointer; text-align: left;
+    transition: all 0.18s ease; line-height: 1.4;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .opt-btn:active { transform: scale(0.98); }
+  .opt-btn:hover:not(:disabled) { border-color: var(--primary); background: var(--primary-light); }
+  .opt-label {
+    min-width: 26px; height: 26px; border-radius: 50%;
+    background: #E7E5E4; display: flex; align-items: center; justify-content: center;
+    font-size: 0.72rem; font-weight: 800; color: var(--muted); flex-shrink: 0; margin-top: 1px;
+    transition: all 0.18s;
+  }
+  .opt-btn.selected { border-color: var(--primary); background: var(--primary-light); }
+  .opt-btn.selected .opt-label { background: var(--primary); color: #fff; }
+  .opt-btn.correct { border-color: var(--correct); background: var(--correct-bg); }
+  .opt-btn.correct .opt-label { background: var(--correct); color: #fff; }
+  .opt-btn.wrong { border-color: var(--wrong); background: var(--wrong-bg); }
+  .opt-btn.wrong .opt-label { background: var(--wrong); color: #fff; }
+  .opt-btn:disabled { cursor: default; }
+
+  /* ── FEEDBACK ── */
+  .feedback {
+    display: none; margin-top: 12px; padding: 10px 14px;
+    border-radius: 10px; font-size: 0.83rem; font-weight: 700; line-height: 1.4;
+  }
+  .feedback.show { display: block; animation: fadeIn 0.2s ease; }
+  @keyframes fadeIn { from { opacity:0; } to { opacity:1; } }
+  .feedback.ok { background: var(--correct-bg); color: #15803D; border: 1px solid #86EFAC; }
+  .feedback.err { background: var(--wrong-bg); color: #B91C1C; border: 1px solid #FCA5A5; }
+
+  /* ── EXPLAIN PANEL ── */
+  #explain-panel {
+    display: none; margin-top: 10px;
+    background: #fff; border: 1.5px solid #FDE68A;
+    border-radius: var(--radius); overflow: hidden;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.06);
+    animation: fadeIn 0.2s ease;
+  }
+  .explain-handle {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 10px 14px; cursor: pointer;
+    user-select: none; -webkit-tap-highlight-color: transparent;
+  }
+  .explain-label {
+    display: flex; align-items: center; gap: 7px;
+    font-size: 0.77rem; font-weight: 800; color: #92400E;
+  }
+  .explain-label .bulb { font-size: 0.95rem; }
+  .explain-arrow {
+    font-size: 0.65rem; color: #B45309; font-weight: 900;
+    background: #FEF3C7; border-radius: 5px;
+    width: 22px; height: 22px; display: flex; align-items: center; justify-content: center;
+    transition: transform 0.25s ease;
+  }
+  .explain-arrow.open { transform: rotate(180deg); }
+  #explain-body {
+    display: none; padding: 10px 14px 14px;
+    border-top: 1px solid #FDE68A; background: #FFFBEB;
+    font-size: 0.83rem; font-weight: 600; color: #1C1917;
+    line-height: 1.65; animation: fadeIn 0.2s ease;
+  }
+
+  /* ── BOTTOM NAV ── */
+  #bottom-nav {
+    position: fixed; bottom: 0; left: 50%; transform: translateX(-50%);
+    width: 100%; max-width: 480px; z-index: 50;
+    background: rgba(255,255,255,0.95); backdrop-filter: blur(10px);
+    border-top: 1px solid var(--border); padding: 10px 16px 14px;
+    display: flex; align-items: center; gap: 10px;
+  }
+  .nav-btn {
+    padding: 12px 18px; border-radius: 10px; border: none;
+    font-family: 'Nunito', sans-serif; font-weight: 800; font-size: 0.88rem;
+    cursor: pointer; transition: all 0.18s; -webkit-tap-highlight-color: transparent;
+  }
+  #prev-btn { background: #F5F5F4; color: var(--muted); flex: 0 0 auto; }
+  #prev-btn:hover { background: #E7E5E4; }
+  #next-btn { background: var(--primary); color: #fff; flex: 1; }
+  #next-btn:hover { background: var(--primary-dark); }
+  #next-btn:active { transform: scale(0.98); }
+  .score-pill { font-size: 0.75rem; font-weight: 800; color: var(--primary-dark); background: var(--primary-light); padding: 4px 10px; border-radius: 20px; white-space: nowrap; }
+
+  /* ── RESULT SCREEN ── */
+  #result-screen {
+    display: none; flex-direction: column; align-items: center;
+    padding: 40px 20px 120px; text-align: center;
+    animation: slideIn 0.3s ease;
+  }
+  #result-screen.show { display: flex; }
+  .result-emoji { font-size: 4rem; margin-bottom: 16px; }
+  .result-title { font-family: 'Lora', serif; font-size: 1.6rem; font-weight: 600; color: var(--text); margin-bottom: 8px; }
+  .result-sub { color: var(--muted); font-size: 0.9rem; margin-bottom: 28px; }
+  .score-circle {
+    width: 140px; height: 140px; border-radius: 50%;
+    background: linear-gradient(135deg, var(--primary), #F59E0B);
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    margin-bottom: 28px; box-shadow: 0 8px 24px rgba(217,119,6,0.3);
+  }
+  .score-num { font-size: 2.4rem; font-weight: 900; color: #fff; line-height: 1; }
+  .score-den { font-size: 0.9rem; font-weight: 700; color: rgba(255,255,255,0.8); }
+  .stats-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; width: 100%; margin-bottom: 28px; }
+  .stat-box { background: var(--card); border-radius: 12px; padding: 14px 8px; box-shadow: var(--shadow); }
+  .stat-val { font-size: 1.5rem; font-weight: 900; }
+  .stat-val.g { color: var(--correct); }
+  .stat-val.r { color: var(--wrong); }
+  .stat-val.b { color: var(--primary); }
+  .stat-label { font-size: 0.7rem; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 0.3px; margin-top: 2px; }
+  .restart-btn {
+    padding: 14px 40px; background: var(--primary); color: #fff; border: none;
+    border-radius: 12px; font-family: 'Nunito', sans-serif; font-weight: 800;
+    font-size: 1rem; cursor: pointer; margin-bottom: 12px; width: 100%;
+    transition: background 0.18s;
+  }
+  .restart-btn:hover { background: var(--primary-dark); }
+  .review-btn {
+    padding: 12px 40px; background: #F5F5F4; color: var(--muted); border: none;
+    border-radius: 12px; font-family: 'Nunito', sans-serif; font-weight: 800;
+    font-size: 1rem; cursor: pointer; width: 100%;
+  }
+
+  /* ── JUMP DOT NAV ── */
+  #dot-nav { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 16px; justify-content: center; }
+  .q-dot {
+    width: 28px; height: 28px; border-radius: 6px; border: 1.5px solid var(--border);
+    background: #F5F5F4; font-size: 0.65rem; font-weight: 800; color: var(--muted);
+    display: flex; align-items: center; justify-content: center; cursor: pointer;
+    transition: all 0.15s;
+  }
+  .q-dot.answered { background: var(--primary-light); border-color: var(--primary); color: var(--primary-dark); }
+  .q-dot.active { background: var(--primary); border-color: var(--primary); color: #fff; }
+
+  /* ── SECTION SWITCHER ── */
+  #section-switcher {
+    position: fixed; bottom: 58px; left: 50%; transform: translateX(-50%);
+    width: 100%; max-width: 480px; z-index: 49;
+    background: rgba(255,255,255,0.97); backdrop-filter: blur(12px);
+    border-top: 1px solid var(--border);
+    box-shadow: 0 -3px 16px rgba(0,0,0,0.07);
+    transition: transform 0.3s cubic-bezier(0.4,0,0.2,1), opacity 0.25s ease;
+    overflow: hidden;
+  }
+  #section-switcher.minimized {
+    transform: translateX(-50%) translateY(calc(100% - 36px));
+  }
+  .switcher-handle {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 8px 14px; cursor: pointer;
+    border-bottom: 1px solid transparent;
+    transition: border-color 0.2s;
+    user-select: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+  #section-switcher:not(.minimized) .switcher-handle {
+    border-bottom-color: var(--border);
+  }
+  .switcher-label {
+    display: flex; align-items: center; gap: 6px;
+    font-size: 0.72rem; font-weight: 800; color: var(--primary-dark);
+    text-transform: uppercase; letter-spacing: 0.6px;
+  }
+  .switcher-label span.dot-indicator {
+    width: 7px; height: 7px; border-radius: 50%;
+    background: var(--primary); display: inline-block;
+    animation: pulse-dot 2s infinite;
+  }
+  @keyframes pulse-dot {
+    0%,100% { opacity:1; transform:scale(1); }
+    50% { opacity:0.5; transform:scale(0.8); }
+  }
+  .switcher-toggle {
+    width: 28px; height: 20px; display: flex; align-items: center; justify-content: center;
+    font-size: 0.7rem; color: var(--muted); transition: transform 0.3s ease;
+    background: #F5F5F4; border-radius: 6px;
+  }
+  #section-switcher.minimized .switcher-toggle { transform: rotate(180deg); }
+  .switcher-body {
+    padding: 10px 12px 12px;
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px;
+  }
+  .sec-btn {
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    gap: 3px; padding: 8px 4px; border-radius: 10px;
+    border: 1.5px solid var(--border); background: #FAFAF9;
+    cursor: pointer; font-family: 'Nunito', sans-serif;
+    transition: all 0.18s ease; -webkit-tap-highlight-color: transparent;
+    text-align: center;
+  }
+  .sec-btn:active { transform: scale(0.96); }
+  .sec-btn .sec-icon { font-size: 1.1rem; line-height: 1; }
+  .sec-btn .sec-name { font-size: 0.62rem; font-weight: 800; color: var(--muted); line-height: 1.2; letter-spacing: 0.2px; }
+  .sec-btn .sec-range { font-size: 0.58rem; font-weight: 600; color: #A8A29E; }
+  .sec-btn.active-sec {
+    border-color: var(--primary); background: var(--primary-light);
+    box-shadow: 0 2px 8px rgba(217,119,6,0.18);
+  }
+  .sec-btn.active-sec .sec-name { color: var(--primary-dark); }
+  .sec-btn.active-sec .sec-range { color: var(--primary); }
+  .sec-btn:hover:not(.active-sec) { border-color: var(--primary); background: #FFF8ED; }
+
+  /* ── INSTRUCTION SCREEN ── */
+  #instruction-screen {
+    position: fixed; inset: 0; z-index: 200;
+    background: var(--bg);
+    display: flex; flex-direction: column;
+    overflow-y: auto;
+    animation: fadeInUp 0.4s ease;
+  }
+  @keyframes fadeInUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+  #instruction-screen.hide {
+    animation: fadeOutDown 0.35s ease forwards;
+  }
+  @keyframes fadeOutDown {
+    from { opacity: 1; transform: translateY(0); }
+    to   { opacity: 0; transform: translateY(30px); }
+  }
+
+  .instr-hero {
+    background: linear-gradient(145deg, #92400E 0%, #D97706 55%, #F59E0B 100%);
+    padding: 36px 24px 28px;
+    text-align: center; position: relative; overflow: hidden;
+  }
+  .instr-hero::before {
+    content: '';
+    position: absolute; inset: 0;
+    background: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='0.06'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+  }
+  .instr-logo { font-size: 3rem; margin-bottom: 10px; position: relative; }
+  .instr-title {
+    font-family: 'Lora', serif; font-size: 1.4rem; font-weight: 600;
+    color: #fff; line-height: 1.3; margin-bottom: 6px; position: relative;
+  }
+  .instr-subtitle {
+    font-size: 0.8rem; font-weight: 600; color: rgba(255,255,255,0.75);
+    letter-spacing: 0.4px; position: relative;
+  }
+  .instr-badges {
+    display: flex; gap: 8px; justify-content: center; margin-top: 16px;
+    flex-wrap: wrap; position: relative;
+  }
+  .instr-badge {
+    background: rgba(255,255,255,0.18); border: 1px solid rgba(255,255,255,0.3);
+    border-radius: 20px; padding: 5px 12px;
+    font-size: 0.72rem; font-weight: 700; color: #fff;
+    display: flex; align-items: center; gap: 5px;
+  }
+
+  .instr-body { padding: 20px 16px 120px; max-width: 480px; margin: 0 auto; width: 100%; }
+
+  .instr-section-title {
+    font-size: 0.68rem; font-weight: 800; color: var(--muted);
+    text-transform: uppercase; letter-spacing: 0.8px;
+    margin: 20px 0 10px; display: flex; align-items: center; gap: 8px;
+  }
+  .instr-section-title::after {
+    content: ''; flex: 1; height: 1px; background: var(--border);
+  }
+
+  .instr-card {
+    background: var(--card); border-radius: var(--radius);
+    box-shadow: var(--shadow); overflow: hidden; margin-bottom: 12px;
+  }
+  .instr-row {
+    display: flex; align-items: flex-start; gap: 12px;
+    padding: 12px 14px; border-bottom: 1px solid #F5F5F4;
+  }
+  .instr-row:last-child { border-bottom: none; }
+  .instr-icon {
+    width: 36px; height: 36px; border-radius: 10px; flex-shrink: 0;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.1rem;
+  }
+  .instr-icon.orange { background: #FEF3C7; }
+  .instr-icon.green  { background: #DCFCE7; }
+  .instr-icon.red    { background: #FEE2E2; }
+  .instr-icon.blue   { background: #DBEAFE; }
+  .instr-icon.purple { background: #EDE9FE; }
+  .instr-icon.teal   { background: #CCFBF1; }
+  .instr-text { flex: 1; }
+  .instr-text strong { display: block; font-size: 0.88rem; font-weight: 800; color: var(--text); margin-bottom: 2px; }
+  .instr-text span { font-size: 0.78rem; font-weight: 600; color: var(--muted); line-height: 1.4; display: block; }
+
+  .sections-grid {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 12px;
+  }
+  .sec-info-card {
+    background: var(--card); border-radius: 12px; padding: 12px;
+    box-shadow: var(--shadow); border-left: 3px solid var(--primary);
+  }
+  .sec-info-card .sec-info-name { font-size: 0.78rem; font-weight: 800; color: var(--text); margin-bottom: 2px; }
+  .sec-info-card .sec-info-qs { font-size: 0.7rem; font-weight: 600; color: var(--muted); }
+  .sec-info-card .sec-info-icon { font-size: 1.2rem; margin-bottom: 6px; }
+
+  .warning-box {
+    background: #FFF7ED; border: 1.5px solid #FED7AA; border-radius: 12px;
+    padding: 12px 14px; margin-bottom: 12px;
+    display: flex; gap: 10px; align-items: flex-start;
+  }
+  .warning-box .warn-icon { font-size: 1.2rem; flex-shrink: 0; margin-top: 1px; }
+  .warning-box p { font-size: 0.78rem; font-weight: 700; color: #9A3412; line-height: 1.5; }
+  .warning-box p span { font-weight: 600; color: #C2410C; }
+
+  .instr-start-wrap {
+    position: fixed; bottom: 0; left: 50%; transform: translateX(-50%);
+    width: 100%; max-width: 480px; z-index: 201;
+    background: rgba(255,255,255,0.97); backdrop-filter: blur(12px);
+    border-top: 1px solid var(--border); padding: 14px 16px 20px;
+  }
+  .instr-start-btn {
+    width: 100%; padding: 16px; background: linear-gradient(135deg, #D97706, #F59E0B);
+    color: #fff; border: none; border-radius: 14px;
+    font-family: 'Nunito', sans-serif; font-weight: 900; font-size: 1.05rem;
+    cursor: pointer; letter-spacing: 0.3px;
+    box-shadow: 0 4px 16px rgba(217,119,6,0.35);
+    transition: all 0.2s ease;
+    display: flex; align-items: center; justify-content: center; gap: 8px;
+  }
+  .instr-start-btn:active { transform: scale(0.98); box-shadow: 0 2px 8px rgba(217,119,6,0.25); }
+  .instr-agree {
+    font-size: 0.7rem; font-weight: 600; color: var(--muted);
+    text-align: center; margin-top: 8px;
+  }
+
+  /* Scrollbar */
+  #scroll-area::-webkit-scrollbar { width: 4px; }
+  #scroll-area::-webkit-scrollbar-track { background: transparent; }
+  #scroll-area::-webkit-scrollbar-thumb { background: #D4C9B0; border-radius: 2px; }
+</style>
+</head>
+<body>
+<div id="app">
+
+  <!-- INSTRUCTION SCREEN -->
+  <div id="instruction-screen">
+
+    <!-- Hero -->
+    <div class="instr-hero">
+      <div class="instr-logo">📋</div>
+      <div class="instr-title">OSSC CGL 2023<br>Preliminary Examination</div>
+      <div class="instr-subtitle">Odisha Staff Selection Commission · Combined Graduate Level</div>
+      <div class="instr-badges">
+        <span class="instr-badge">⏱ 150 Minutes</span>
+        <span class="instr-badge">❓ 150 Questions</span>
+        <span class="instr-badge">🏆 150 Marks</span>
+      </div>
+    </div>
+
+    <!-- Body -->
+    <div class="instr-body">
+
+      <!-- Exam Pattern -->
+      <div class="instr-section-title">Exam Pattern</div>
+      <div class="sections-grid">
+        <div class="sec-info-card">
+          <div class="sec-info-icon">🌏</div>
+          <div class="sec-info-name">Current Affairs</div>
+          <div class="sec-info-qs">Q1 – 40 &nbsp;·&nbsp; 40 Marks</div>
+        </div>
+        <div class="sec-info-card">
+          <div class="sec-info-icon">📊</div>
+          <div class="sec-info-name">Data Interpretation</div>
+          <div class="sec-info-qs">Q41 – 70 &nbsp;·&nbsp; 30 Marks</div>
+        </div>
+        <div class="sec-info-card">
+          <div class="sec-info-icon">🧠</div>
+          <div class="sec-info-name">Logical Reasoning</div>
+          <div class="sec-info-qs">Q71 – 100 &nbsp;·&nbsp; 30 Marks</div>
+        </div>
+        <div class="sec-info-card">
+          <div class="sec-info-icon">🔢</div>
+          <div class="sec-info-name">Arithmetic</div>
+          <div class="sec-info-qs">Q101 – 130 &nbsp;·&nbsp; 30 Marks</div>
+        </div>
+        <div class="sec-info-card" style="grid-column: 1 / -1;">
+          <div class="sec-info-icon">💻</div>
+          <div class="sec-info-name">Computer & Internet Awareness</div>
+          <div class="sec-info-qs">Q131 – 150 &nbsp;·&nbsp; 20 Marks</div>
+        </div>
+      </div>
+
+      <!-- Marking Scheme -->
+      <div class="instr-section-title">Marking Scheme</div>
+      <div class="instr-card">
+        <div class="instr-row">
+          <div class="instr-icon green">✅</div>
+          <div class="instr-text">
+            <strong>Correct Answer</strong>
+            <span>+1 mark awarded for each correct response</span>
+          </div>
+        </div>
+        <div class="instr-row">
+          <div class="instr-icon red">❌</div>
+          <div class="instr-text">
+            <strong>Wrong Answer</strong>
+            <span>−0.25 mark (negative marking) for each incorrect response</span>
+          </div>
+        </div>
+        <div class="instr-row">
+          <div class="instr-icon blue">⬜</div>
+          <div class="instr-text">
+            <strong>Unattempted</strong>
+            <span>No marks deducted for questions left unanswered</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- General Instructions -->
+      <div class="instr-section-title">General Instructions</div>
+      <div class="instr-card">
+        <div class="instr-row">
+          <div class="instr-icon orange">📝</div>
+          <div class="instr-text">
+            <strong>Question Booklet</strong>
+            <span>This test is based on OSSC CGL 2023 Question Booklet Code B, Series 211634</span>
+          </div>
+        </div>
+        <div class="instr-row">
+          <div class="instr-icon teal">🔒</div>
+          <div class="instr-text">
+            <strong>Answer Lock</strong>
+            <span>Once you tap an option, your answer is locked. You cannot change it for that question</span>
+          </div>
+        </div>
+        <div class="instr-row">
+          <div class="instr-icon purple">🔁</div>
+          <div class="instr-text">
+            <strong>Navigation</strong>
+            <span>Use Prev / Next buttons to move between questions freely at any time</span>
+          </div>
+        </div>
+        <div class="instr-row">
+          <div class="instr-icon blue">🗂</div>
+          <div class="instr-text">
+            <strong>Section Jump</strong>
+            <span>Use the "Jump to Section" bar at the bottom to switch between sections instantly</span>
+          </div>
+        </div>
+        <div class="instr-row">
+          <div class="instr-icon green">📊</div>
+          <div class="instr-text">
+            <strong>Live Score</strong>
+            <span>Your real-time correct / attempted score is shown in the pill between the nav buttons</span>
+          </div>
+        </div>
+        <div class="instr-row">
+          <div class="instr-icon orange">📋</div>
+          <div class="instr-text">
+            <strong>Data Context Panels</strong>
+            <span>For Data Interpretation sets (Q41–70), a reference table / diagram appears above each question</span>
+          </div>
+        </div>
+        <div class="instr-row">
+          <div class="instr-icon red">🏁</div>
+          <div class="instr-text">
+            <strong>Finish & Review</strong>
+            <span>Press "Finish" on Q150 to see your result. Use the dot grid to jump back and review any question</span>
+          </div>
+        </div>
+        <div class="instr-row">
+          <div class="instr-icon orange">💡</div>
+          <div class="instr-text">
+            <strong>Answer Insights</strong>
+            <span>After answering, tap "Why this answer?" below the result to reveal a detailed step-by-step insight</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Warning -->
+      <div class="warning-box">
+        <div class="warn-icon">⚠️</div>
+        <p>Some Data Interpretation answers (bar chart Q61–65) are best-estimate derivations. <span>Always cross-verify with the official OSSC answer key for final accuracy.</span></p>
+      </div>
+
+    </div><!-- /instr-body -->
+
+    <!-- Sticky Start Button -->
+    <div class="instr-start-wrap">
+      <button class="instr-start-btn" onclick="startQuiz()">
+        🚀 Start Practice Test
+      </button>
+      <div class="instr-agree">By starting, you agree to attempt this in an exam-like environment</div>
+    </div>
+
+  </div><!-- /instruction-screen -->
+
+  <!-- TOP BAR -->
+  <div id="topbar">
+    <div class="topbar-row">
+      <div class="quiz-title">OSSC CGL 2023 · Prelim</div>
+      <div class="q-counter" id="q-counter">Q1 <span>/ 150</span></div>
+    </div>
+    <div id="section-badge" class="section-badge">Current Affairs</div>
+    <div class="progress-bar"><div class="progress-fill" id="progress-fill" style="width:0.67%"></div></div>
+  </div>
+
+  <!-- SCROLL AREA -->
+  <div id="scroll-area">
+    <!-- Context panel (shown for DI/logic sets) -->
+    <div id="context-panel" class="context-card" style="display:none"></div>
+
+    <!-- Question card -->
+    <div class="q-card" id="q-card">
+      <div class="q-num" id="q-num">Question 1</div>
+      <div class="q-text" id="q-text"></div>
+    </div>
+
+    <!-- Options -->
+    <div class="options" id="options-container"></div>
+
+    <!-- Feedback -->
+    <div class="feedback" id="feedback"></div>
+
+    <!-- Explain Panel -->
+    <div id="explain-panel">
+      <div class="explain-handle" onclick="toggleExplain()">
+        <div class="explain-label">
+          <span class="bulb">💡</span> Why this answer?
+        </div>
+        <div class="explain-arrow" id="explain-arrow">▲</div>
+      </div>
+      <div id="explain-body"></div>
+    </div>
+
+  <!-- SECTION SWITCHER -->
+  <div id="section-switcher" class="minimized">
+    <div class="switcher-handle" onclick="toggleSwitcher()">
+      <div class="switcher-label">
+        <span class="dot-indicator"></span>
+        Jump to Section
+      </div>
+      <div class="switcher-toggle">▲</div>
+    </div>
+    <div class="switcher-body">
+      <button class="sec-btn active-sec" onclick="jumpToSection(0)" id="sec-0">
+        <span class="sec-icon">🌏</span>
+        <span class="sec-name">Current Affairs</span>
+        <span class="sec-range">Q1 – 40</span>
+      </button>
+      <button class="sec-btn" onclick="jumpToSection(40)" id="sec-1">
+        <span class="sec-icon">📊</span>
+        <span class="sec-name">Data Interpretation</span>
+        <span class="sec-range">Q41 – 70</span>
+      </button>
+      <button class="sec-btn" onclick="jumpToSection(70)" id="sec-2">
+        <span class="sec-icon">🧠</span>
+        <span class="sec-name">Logical Reasoning</span>
+        <span class="sec-range">Q71 – 100</span>
+      </button>
+      <button class="sec-btn" onclick="jumpToSection(100)" id="sec-3">
+        <span class="sec-icon">🔢</span>
+        <span class="sec-name">Arithmetic</span>
+        <span class="sec-range">Q101 – 130</span>
+      </button>
+      <button class="sec-btn" onclick="jumpToSection(130)" id="sec-4">
+        <span class="sec-icon">💻</span>
+        <span class="sec-name">Computer Awareness</span>
+        <span class="sec-range">Q131 – 150</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- BOTTOM NAV -->
+  <div id="bottom-nav">
+    <button class="nav-btn" id="prev-btn" onclick="navigate(-1)">← Prev</button>
+    <div class="score-pill" id="score-pill">0 / 0</div>
+    <button class="nav-btn" id="next-btn" onclick="navigate(1)">Next →</button>
+  </div>
+
+  <!-- RESULT SCREEN -->
+  <div id="result-screen">
+    <div class="result-emoji" id="result-emoji">🎯</div>
+    <div class="result-title">Quiz Complete!</div>
+    <div class="result-sub" id="result-sub">OSSC CGL 2023 Preliminary</div>
+    <div class="score-circle">
+      <div class="score-num" id="final-score">0</div>
+      <div class="score-den" id="final-total">/ 150</div>
+    </div>
+    <div class="stats-grid">
+      <div class="stat-box"><div class="stat-val g" id="r-correct">0</div><div class="stat-label">Correct</div></div>
+      <div class="stat-box"><div class="stat-val r" id="r-wrong">0</div><div class="stat-label">Wrong</div></div>
+      <div class="stat-box"><div class="stat-val b" id="r-skip">0</div><div class="stat-label">Skipped</div></div>
+    </div>
+    <div id="dot-nav"></div>
+    <button class="restart-btn" onclick="restart()">🔄 Restart Quiz</button>
+    <button class="review-btn" onclick="reviewAnswers()">📋 Review Answers</button>
+  </div>
+
+</div>
+
+<script>
+// ─── CONTEXTS ───────────────────────────────────────────────
+const contexts = {
+  c_venn: `<h4>📊 Data: Venn Diagram (Q41–45)</h4>
+    <p>Three subject circles: <strong>Geography (67 total)</strong>, <strong>Economics</strong>, <strong>English</strong></p>
+    <p>Known regions: Geo∩Eco only = <strong>13</strong> &nbsp;|&nbsp; Geo∩Eng only = <strong>14</strong> &nbsp;|&nbsp; Eco∩Eng only = <strong>16</strong> &nbsp;|&nbsp; English only = <strong>25</strong></p>
+    <p>Variables: Geo only = <em>c</em> &nbsp;|&nbsp; All three = <em>a</em> &nbsp;|&nbsp; Eco only = <em>b</em></p>
+    <p style="margin-top:6px;font-style:italic;font-size:0.7rem;color:#92400E;">Geography total = c + 13 + a + 14 = 67 → c + a = 40</p>`,
+
+  c_bowling: `<h4>🏏 Bowling Performance Table (Q46–50)</h4>
+    <table>
+      <tr><th>Bowler</th><th>Overs</th><th>Maidens</th><th>Runs</th><th>Wkts</th></tr>
+      <tr><td>Lee</td><td>20</td><td>5</td><td>120</td><td>15</td></tr>
+      <tr><td>Bond</td><td>18</td><td>4</td><td>72</td><td>9</td></tr>
+      <tr><td>Steyn</td><td>—</td><td>6</td><td>—</td><td>20</td></tr>
+      <tr><td>Asif</td><td>12</td><td>—</td><td>—</td><td>—</td></tr>
+      <tr><td>Amir</td><td>24</td><td>—</td><td>—</td><td>32</td></tr>
+      <tr><td>Roch</td><td>16</td><td>3</td><td>96</td><td>20</td></tr>
+    </table>
+    <p style="margin-top:6px;font-style:italic;font-size:0.7rem;color:#92400E;">Maiden over = over in which bowler concedes 0 runs. Strike rate = runs conceded per wicket.</p>`,
+
+  c_work: `<h4>⚙️ Work Efficiency Table (Q51–55)</h4>
+    <table>
+      <tr><th>Work</th><th>Efficiency Ratio (M:W:C)</th><th>Child time</th></tr>
+      <tr><td>A</td><td>5 : 3 : 4</td><td>20 days</td></tr>
+      <tr><td>B</td><td>4 : 3 : 2</td><td>10 days</td></tr>
+      <tr><td>C</td><td>8 : 7 : 6</td><td>21 days</td></tr>
+      <tr><td>D</td><td>3 : 2 : 1</td><td>15 days</td></tr>
+      <tr><td>E</td><td>6 : 4 : 3</td><td>16 days</td></tr>
+    </table>`,
+
+  c_vehicles: `<h4>🚗 Vehicle Profit Data (Q56–60)</h4>
+    <p>Fleet: <strong>3 Autos, 4 Cars, 1 Truck</strong> — same distance per ride</p>
+    <p>Profit per ride: Auto = ₹20 &nbsp;|&nbsp; Car = ₹60</p>
+    <p>Auto rides per day : Car rides per day = <strong>3 : 2</strong> (per vehicle)</p>
+    <p>Truck profit per ride : Car profit per ride = <strong>70 : 30</strong></p>
+    <p>Total profit per day = <strong>₹15,980</strong> &nbsp;|&nbsp; Truck total April profit = <strong>₹4,200</strong></p>`,
+
+  c_bar: `<h4>📊 Income & Expenditure 2001 – In Lakhs (Q61–65)</h4>
+    <table>
+      <tr><th>Company</th><th>Income</th><th>Expenditure</th></tr>
+      <tr><td>M</td><td>45</td><td>35</td></tr>
+      <tr><td>N</td><td>50</td><td>40</td></tr>
+      <tr><td>P</td><td>40</td><td>45</td></tr>
+      <tr><td>Q</td><td>40</td><td>30</td></tr>
+      <tr><td>R</td><td>50</td><td>45</td></tr>
+    </table>
+    <p style="margin-top:6px;font-style:italic;font-size:0.7rem;color:#92400E;">% Profit/Loss = (Income − Expenditure) / Income × 100</p>`,
+
+  c_poverty: `<h4>📋 Population & Poverty Line Table (Q66–70)</h4>
+    <table>
+      <tr><th>State</th><th>% Below PL</th><th>Below PL M:F</th><th>Above PL M:F</th></tr>
+      <tr><td>P</td><td>48</td><td>5:6</td><td>6:7</td></tr>
+      <tr><td>Q</td><td>20</td><td>3:5</td><td>4:5</td></tr>
+      <tr><td>R</td><td>25</td><td>2:3</td><td>1:2</td></tr>
+      <tr><td>S</td><td>19</td><td>3:2</td><td>4:5</td></tr>
+      <tr><td>T</td><td>10</td><td>5:3</td><td>3:2</td></tr>
+    </table>`,
+
+  c_machine: `<h4>🤖 Machine Algorithm (Q81–85)</h4>
+    <p>A machine accepts two values <strong>X</strong> and <strong>Y</strong></p>
+    <p>Updates in every step: <strong>X = X × Y</strong> &nbsp;|&nbsp; <strong>Y = Y + 1</strong></p>
+    <p>Machine <strong>stops when X &gt; N</strong></p>`,
+
+  c_roommates: `<h4>🏠 Roommate Puzzle (Q98–100)</h4>
+    <p><strong>5 roommates:</strong> Ranveer, Salman, Tiger, Upen, Varun</p>
+    <p><strong>Tasks:</strong> Mopping, Sweeping, Laundry, Vacuuming, Dusting (Mon–Fri)</p>
+    <p>• Varun: not vacuum, not Tuesday &nbsp;|&nbsp; Salman: dusting, not Mon/Fri</p>
+    <p>• Mopping: Thursday &nbsp;|&nbsp; Tiger: not vacuuming, works Wednesday</p>
+    <p>• Laundry: Friday, not by Upen &nbsp;|&nbsp; Ranveer: Monday</p>`
+};
+
+// ─── QUESTIONS ARRAY ─────────────────────────────────────────
+// correct: 0=A, 1=B, 2=C, 3=D
+const questions = [
+  // ── CURRENT AFFAIRS ──
+  {s:"Current Affairs", q:"Where is India's largest facility for weightlifting coming up?", o:["Ganjam","Imphal","New Delhi","Bhubaneswar"], c:3, e:"Bhubaneswar, Odisha is set to get India\'s largest weightlifting training facility under SAI (Sports Authority of India)."},
+  {s:"Current Affairs", q:"Who won the Best Actress award at Cannes Film Festival 2024 for acting in film 'The Shameless' (royal section)?", o:["Kani Kusruthi","Anasuya Sengupta","Divya Prabha","Chhaya Kadam"], c:1, e:"Anasuya Sengupta became the first Indian actor to win Best Actress at Cannes 2024 (Un Certain Regard section) for the Franco-Indian film \'The Shameless\'."},
+  {s:"Current Affairs", q:"Naomi Osaka, famous tennis player, returned to WTA Tour after a break in January 2024. Why did she take the break?", o:["Injury","Mental health issues","Financial issues","Legal issues (court case)"], c:1, e:"Naomi Osaka took a break from tennis from 2022 for mental health and maternity — she gave birth to her daughter Shai in July 2023."},
+  {s:"Current Affairs", q:"Ameen Sayani died in February 2024. In which field did he earn his fame?", o:["Radio announcement","Singing","TV Anchor","Film Director"], c:0, e:"Ameen Sayani was a legendary Indian radio broadcaster known for \'Binaca Geetmala\', one of India\'s longest-running radio programmes."},
+  {s:"Current Affairs", q:"Manohar Joshi died in February 2024. For which period was he speaker of the Lok Sabha?", o:["2002 to 2004","2004 to 2006","2000 to 2002","1995 to 2000"], c:0, e:"Manohar Joshi served as Speaker of the Lok Sabha from 2002 to 2004 during the Atal Bihari Vajpayee-led NDA government."},
+  {s:"Current Affairs", q:"Who is the Solicitor General of India?", o:["Tushar Mehta","Ranjit Kumar","Mohan Parasaran","Gopal Subramanyam"], c:0, e:"Tushar Mehta serves as the Solicitor General of India, representing the Union of India in courts."},
+  {s:"Current Affairs", q:"Who is the current Chairman of Security and Exchange Board of India?", o:["Madhabi Puri Buch","V.K. Sinha","Ajay Tyagi","C.B. Bhave"], c:0, e:"Madhabi Puri Buch became the first woman Chairperson of SEBI in March 2022, succeeding Ajay Tyagi."},
+  {s:"Current Affairs", q:"Who is the chief of Army Staff in June, 2024?", o:["General Manoj Pande","General Manoj M. Naravane","General Dalbir Singh Suhag","General Rakesh Kapoor"], c:0, e:"General Manoj Pande served as Chief of Army Staff until June 2024, when General Upendra Dwivedi took over."},
+  {s:"Current Affairs", q:"Who is the president of Pakistan?", o:["Asif Ali Zardari","Imran Khan","Nawaz Sharif","Shahbaz Sharif"], c:0, e:"Asif Ali Zardari was elected as President of Pakistan for the second time in March 2024."},
+  {s:"Current Affairs", q:"Palestinian Prime Minister declared his resignation in end February and laid down office on 31st March 2024. What is his name?", o:["Mohammad Shtayyeh","Rami Hamdallan","Salam Fayyad","Yehia Sinwar"], c:0, e:"Mohammad Shtayyeh resigned as Palestinian PM on 26 February 2024 amid the Gaza crisis; he handed over on 31 March 2024."},
+  {s:"Current Affairs", q:"Who is the new Prime Minister of Singapore?", o:["Lawrence Wong","Lee Kuan Yew","Gok Chok Tong","Lee Hsien Loong"], c:0, e:"Lawrence Wong became Singapore\'s 4th Prime Minister on 15 May 2024, succeeding Lee Hsien Loong who stepped down."},
+  {s:"Current Affairs", q:"Alice Munro died in May 2024. In which field did she earn her fame?", o:["Literature","Acting","Painting","Politics"], c:0, e:"Alice Munro was a Canadian short-story writer who won the Nobel Prize in Literature in 2013; she passed away in May 2024."},
+  {s:"Current Affairs", q:"Director of 'All We Imagine as Light' won the Grand Prix at Cannes Film Festival 2024. Who is the Director of the film?", o:["Sanjay Leela Bhansali","Payal Kapadia","Mani Ratnam","Anurag Basu"], c:1, e:"Payal Kapadia\'s film \'All We Imagine as Light\' won the Grand Prix at Cannes 2024 — the first Indian film to win a major Cannes prize in decades."},
+  {s:"Current Affairs", q:"New laws replacing IPC, Cr.PC and IEA will come into effect on:", o:["July 1 2024","June 1 2024","31 December 2024","1 January 2025"], c:0, e:"Bharatiya Nyaya Sanhita (BNS), BNSS, and BSA replaced IPC, CrPC, and IEA respectively, coming into force on 1 July 2024."},
+  {s:"Current Affairs", q:"Result of votes counting in which election was set aside by Supreme Court in February 2024?", o:["Election for Mayor of Chandigarh","Election of Rajya Sabha in Uttar Pradesh","Election of MLA in a recent election","Election of Rajya Sabha in Himachal Pradesh"], c:0, e:"The Supreme Court set aside the Chandigarh Mayor election in February 2024 after video evidence showed a Returning Officer tampering with ballot papers."},
+  {s:"Current Affairs", q:"Cyclone 'REMAL' made landfall in end May. Which country was most affected by 'REMAL'?", o:["Bangladesh","Myanmar","Thailand","Sri Lanka"], c:0, e:"Cyclone REMAL made landfall near the Bangladesh-Myanmar border on 26-27 May 2024; Bangladesh was the worst-affected country."},
+  {s:"Current Affairs", q:"How many MLAs are elected for Odisha Legislative Assembly?", o:["137","147","157","142"], c:1, e:"The Odisha Legislative Assembly (Vidhan Sabha) has 147 constituencies and 147 elected MLAs."},
+  {s:"Current Affairs", q:"Who is the present Chief Minister of Goa?", o:["Pramod Sawant","Digambar Mamat","Laxmikant Parsekar","Francisco Sardinaa"], c:0, e:"Pramod Sawant (BJP) has been Chief Minister of Goa since March 2019, following the death of Manohar Parrikar."},
+  {s:"Current Affairs", q:"What is the name of Slovakia Prime Minister who was attacked in May 2024?", o:["Peter Pellegini","Robert Fico","Eduard Heger","Ludovit Odor"], c:1, e:"Slovak Prime Minister Robert Fico was shot multiple times in Handlova on 15 May 2024 after a government meeting."},
+  {s:"Current Affairs", q:"Who is the Chairman of DRDO and Secretary of Department of Defence Research & Development?", o:["Dr. Samir V. Kamat","Shri S. Christophar","Dr. V.S. Arunachalam","Dr. G. Satheesh Reddy"], c:0, e:"Dr. Samir V. Kamat has been serving as Chairman of DRDO and Secretary, Dept. of Defence R&D since August 2022."},
+  {s:"Current Affairs", q:"Who is the Director General of CSIR and Secretary of DSIR?", o:["Dr. (Mrs) N Kalaiselvi","Dr. R.A. Mashelkar","Dr. Sekhar C. Mande","Dr. Girish Sahani"], c:0, e:"Dr. N. Kalaiselvi became the first woman Director General of CSIR in August 2022."},
+  {s:"Current Affairs", q:"Which Covid vaccine manufacturer admitted in UK Court that said vaccine can in rare cases cause 'Thrombosis with Thrombocytopenia syndrome'?", o:["Astra Zeneca / Covishield","Covaxin","Sputnik – V","Janssen"], c:0, e:"AstraZeneca admitted in UK court documents in April 2024 that its COVID-19 vaccine (Covishield) can in rare cases cause TTS (Thrombosis with Thrombocytopenia Syndrome)."},
+  {s:"Current Affairs", q:"Which is India's largest Lok Sabha constituency in terms of voter population?", o:["Malkajgiri","Outer Delhi","Agra","Khurda"], c:0, e:"Malkajgiri, Telangana has the highest voter population of any Lok Sabha constituency in India (around 35 lakh voters)."},
+  {s:"Current Affairs", q:"Papua New Guinea was affected by a natural disaster in May 2024 resulting in death of over a thousand. What was the natural disaster?", o:["Cyclone","Flood","Landslide","Earthquake"], c:2, e:"A catastrophic landslide struck Enga Province, Papua New Guinea in May 2024, burying an entire village and killing over 2,000 people."},
+  {s:"Current Affairs", q:"In Archery World Cup, held recently at Shanghai, Indian Women's team won Gold Medal. Whom did they defeat in final?", o:["Turkey","France","Italy","South Korea"], c:3, e:"The Indian Women\'s Compound Archery team defeated South Korea in the final to win Gold at the Archery World Cup Stage 1 in Shanghai, 2024."},
+  {s:"Current Affairs", q:"Alejandra Rodriguez, a lawyer and journalist recently won title of Miss Universe Buenos Aires. What was her age at the time of winning the title?", o:["27","45","25","60"], c:1, e:"Alejandra Rodriguez, an Argentine lawyer and journalist, made headlines for winning Miss Universe Buenos Aires 2024."},
+  {s:"Current Affairs", q:"A biopic 'Chamkila' was made on life of Amar Singh Chamkila. In what field did late Mr. Amar Singh Chamkila earn his fame?", o:["Singing","Sports","Dance","Literature"], c:0, e:"Amar Singh Chamkila was a legendary Punjabi folk and pop singer often called the \'Elvis of Punjab\'. He was assassinated along with his wife in 1988."},
+  {s:"Current Affairs", q:"In India Super League, whom did Odisha FC face in semifinal in April 2024?", o:["Mohan Bagan","Mumbai City","Kerala Blasters","Goa"], c:1, e:"Odisha FC faced Mumbai City FC in the ISL 2023–24 semifinal before being knocked out."},
+  {s:"Current Affairs", q:"Who is the Captain of Kolkata Knight Riders, who won IPL Championship in 2024?", o:["Shreyas Iyer","Andre Russell","Phil Salt","Varun Chakravarthy"], c:0, e:"Shreyas Iyer captained Kolkata Knight Riders to the IPL 2024 title, defeating Sunrisers Hyderabad in the final."},
+  {s:"Current Affairs", q:"Who has been awarded Gyanpith Puraskar for 2023?", o:["Gulzar","Rambhadracharya","Both a & b","None of the above"], c:2, e:"Both lyricist-filmmaker Gulzar and saint-scholar Rambhadracharya were jointly awarded the 57th Jnanpith Award for the year 2023."},
+  {s:"Current Affairs", q:"India's top Cargo handling port for 2023-24 was:", o:["Paradeep Port","Kandhra Port","Vizag Port","JNPA Port"], c:0, e:"Paradip Port (Odisha) became India\'s top cargo-handling port in 2023–24 for the first time, surpassing JNPA (Jawaharlal Nehru Port)."},
+  {s:"Current Affairs", q:"As per recent amendment made in Section 14 (b) of Representation of People Act, how many qualifying dates have come into effect, in place of one qualifying date, for voter registration?", o:["2","3","4","5"], c:2, e:"The Representation of the People Act was amended to allow 4 qualifying dates — January 1, April 1, July 1, and October 1 — for voter registration instead of one."},
+  {s:"Current Affairs", q:"On which date is National Voters Day celebrated in India?", o:["24 January","25 January","26 January","26 February"], c:1, e:"National Voters\' Day is celebrated on 25 January every year since 2011 to mark the founding day of the Election Commission of India."},
+  {s:"Current Affairs", q:"As per new initiative by ECI, senior citizens above certain age can vote from home. What is that age?", o:["Above 80 years","Above 85 years","Above 75 years","Above 82 years"], c:0, e:"Under ECI\'s \'Home Voting\' (Ghar Se Matdan) initiative, electors above 80 years of age can cast their vote from home via postal ballot."},
+  {s:"Current Affairs", q:"ECI has approved 12 alternative identity documents in place of Voter Identity Card for identity verification at Polling Booth. Which of the following is NOT one of them?", o:["PAN Card","AADHAR Card","Credit Card","Driving License"], c:2, e:"ECI has approved 12 alternative photo identity documents at polling booths. Credit card is NOT in the list as it does not serve as a voter identity proof."},
+  {s:"Current Affairs", q:"What percentage of booths are covered for webcasting by ECI?", o:["30%","40%","50%","60%"], c:1, e:"ECI covers approximately 40% of all polling booths with live webcasting to ensure transparency in elections."},
+  {s:"Current Affairs", q:"What is the total electors of Odisha as on 28.4.2024?", o:["33236360","733646762","16850949","32210723"], c:0, e:"Total registered electors in Odisha as on 28 April 2024 stood at 3,32,36,360."},
+  {s:"Current Affairs", q:"In how many phases has General Election 2024 been conducted in Odisha?", o:["3 Phases","4 Phases","5 Phases","2 Phases"], c:1, e:"Odisha held General Election 2024 in 4 phases: 13 May, 20 May, 25 May, and 1 June 2024."},
+  {s:"Current Affairs", q:"Prime Minister of Greece paid state visit to India in March 2024. What is his name?", o:["Kyriakos Mitsotakis","Alexis Tsipras","Ioannis Sarmas","Kostis Hatzidakis"], c:0, e:"Greek Prime Minister Kyriakos Mitsotakis paid a state visit to India in February 2024 and met Prime Minister Narendra Modi."},
+  {s:"Current Affairs", q:"Kolkata Knight Riders won IPL title in 2024. Who did they defeat in the finals?", o:["Mumbai Indians","Sunrisers Hyderabad","Royal Challengers Bengaluru","Rajasthan Royals"], c:1, e:"Kolkata Knight Riders (KKR) defeated Sunrisers Hyderabad (SRH) by 8 wickets in the IPL 2024 final at Chennai."},
+
+  // ── DATA INTERPRETATION – Venn Diagram ──
+  {s:"Data Interpretation", ctx:"c_venn", q:"How many students study Geography or English?", o:["108","91","62","130"], c:0, e:"Using Q42 info: Geo only=32 → all three (a)=8. English total = Geo∩Eng(14) + Eco∩Eng(16) + all3(8) + Eng only(25) = 63. Geography∪English = 67+63−(14+8) = 108."},
+  {s:"Data Interpretation", ctx:"c_venn", q:"If 32 students study only Geography, how many students study English?", o:["63","67","52","59"], c:0, e:"With Geo only (c)=32: 32+13+a+14=67 → a=8. English total = 14+16+8+25 = 63 students."},
+  {s:"Data Interpretation", ctx:"c_venn", q:"How many students study Economics or Geography or both but not all three?", o:["28","90","68","54"], c:1, e:"Eco OR Geo but NOT all three = Geo only(32) + Geo∩Eco only(13) + Eco only(15) + Eco∩Eng only(16) + Geo∩Eng only(14) = 90."},
+  {s:"Data Interpretation", ctx:"c_venn", q:"How many students study only Economics?", o:["15","16","17","18"], c:0, e:"From Q45 total=123: 32+13+8+14+b+16+25=123 → b=15. Only Economics = 15 students."},
+  {s:"Data Interpretation", ctx:"c_venn", q:"What is the total number of students enrolled for studying these three subjects, either one of them, two of them or all of them?", o:["120","130","123","132"], c:2, e:"All regions = Geo only(32)+Geo∩Eco(13)+all3(8)+Geo∩Eng(14)+Eco only(15)+Eco∩Eng(16)+Eng only(25) = 123 students."},
+
+  // ── DATA INTERPRETATION – Bowling ──
+  {s:"Data Interpretation", ctx:"c_bowling", q:"If the number of wickets taken by Asif is 16⅔% of total number of wickets taken by all the remaining bowlers and he conceded 7 runs per over, then find his strike-rate. (Strike rate = no. of runs conceded per wicket)", o:["5.25","4.25","6.25","7.25"], c:0, e:"Remaining 5 bowlers total wickets = 15+9+20+32+20=96. Asif = 16⅔% of 96 = 16 wkts. Asif runs = 12×7=84. Strike rate = 84÷16 = 5.25."},
+  {s:"Data Interpretation", ctx:"c_bowling", q:"How many more maiden overs should Roch have bowled in order to equal the economy rate of Bond? (Economy rate = no. of runs conceded per over)", o:["4","6","2","8"], c:3, e:"Bond economy = 72÷18=4 runs/over. Roch economy = 96÷16=6. For Roch to match Bond: 96÷(16+x)=4 → 96=64+4x → x=8 more maiden overs."},
+  {s:"Data Interpretation", ctx:"c_bowling", q:"If Amir bowls a maiden for every 3 overs he bowls and concedes 33⅓% more runs than Lee did, then find the ratio of his maidens per wicket to the runs conceded by him per over.", o:["5:71","3:71","3:80","5:81"], c:2, e:"Amir maiden overs = 24÷3=8. Amir runs = 120×(4/3)=160. Maidens per wicket = 8÷32=1/4. Runs per over = 160÷24=20/3. Ratio = (1/4):(20/3) = 3:80."},
+  {s:"Data Interpretation", ctx:"c_bowling", q:"If Lee and Steyn collectively bowled 36 overs and conceded 280 runs, then find the ratio of their strike rates. (Use information from previous questions if needed)", o:["2:1","1:1","3:1","1:4"], c:1, e:"Lee: 20 overs, 120 runs, 15 wkts. Steyn: 36−20=16 overs, 160 runs, 20 wkts. Lee SR=120÷15=8. Steyn SR=160÷20=8. Ratio = 1:1."},
+  {s:"Data Interpretation", ctx:"c_bowling", q:"Strike-rate of Amir is what percentage of the economy rate of Roch? (Use information from previous questions if needed)", o:["90%","83.33%","85.25%","88.75%"], c:1, e:"Amir runs=160, wkts=32. Strike rate = 160÷32=5. Roch economy = 96÷16=6. Percentage = (5÷6)×100 = 83.33%."},
+
+  // ── DATA INTERPRETATION – Work Efficiency ──
+  {s:"Data Interpretation", ctx:"c_work", q:"What is the time taken to complete work A by 3 men, 2 women and 1 child together?", o:["More than 4 days","More than 5 days","More than 3 days","More than 6 days"], c:2, e:"Work A total = 4×20=80 units. Combined rate: 3M+2W+1C = 3(5)+2(3)+4=25 units/day. Time = 80÷25=3.2 days → more than 3 days."},
+  {s:"Data Interpretation", ctx:"c_work", q:"What is the time taken by a Man to complete Work B?", o:["4 days","10 days","5 days","6 days"], c:2, e:"Work B total = 2×10=20 units (child efficiency=2, takes 10 days). Man\'s rate for B=4. Time = 20÷4 = 5 days."},
+  {s:"Data Interpretation", ctx:"c_work", q:"In how many days can 2 men, 3 women and 3 children complete work D?", o:["6 days","4 days","3 days","1 day"], c:3, e:"Work D total = 1×15=15 units. Combined 2M+3W+3C = 2(3)+3(2)+3(1)=6+6+3=15/day. Time = 15÷15 = 1 day."},
+  {s:"Data Interpretation", ctx:"c_work", q:"Out of works A, B, C, D, which work does a man take most days to complete?", o:["A","B","C","D"], c:0, e:"Man alone: Work A=80÷5=16 days, B=20÷4=5 days, C=126÷8≈15.75 days, D=15÷3=5 days. Work A takes most days (16)."},
+  {s:"Data Interpretation", ctx:"c_work", q:"One Man, One Woman and One Child working together get 1200 Rs in total for completing work A and 600 Rs for completing work D. What is the amount received by a child for completing both works (in Rupees)?", o:["200","300","400","500"], c:3, e:"Work A child share = (4/12)×1200=₹400. Work D child share = (1/6)×600=₹100. Total for child = ₹500."},
+
+  // ── DATA INTERPRETATION – Vehicles ──
+  {s:"Data Interpretation", ctx:"c_vehicles", q:"What is the difference in profit earned by all Cars and Truck in one day?", o:["Rs 13,660","Rs 12,120","Rs 14,120","Rs 11,380"], c:3, e:"First find r: 660r+140=15980 → r=24. Cars daily = 4×2(24)×60=₹11,520. Truck daily=₹140. Difference = 11520−140 = ₹11,380."},
+  {s:"Data Interpretation", ctx:"c_vehicles", q:"What is the ratio of profit earned by a car in a day to that earned by an Auto in a day?", o:["11:9","2:1","8:9","13:9"], c:1, e:"Single Car daily profit = 2(24)×60=₹2,880. Single Auto daily = 3(24)×20=₹1,440. Ratio = 2880:1440 = 2:1."},
+  {s:"Data Interpretation", ctx:"c_vehicles", q:"What is the total profit of a single Car, Truck and Auto in a day?", o:["Rs 4860","Rs 4460","Rs 4240","Rs 5620"], c:1, e:"Single Car(2880)+Single Auto(1440)+Truck(140) = ₹4,460."},
+  {s:"Data Interpretation", ctx:"c_vehicles", q:"What is the contribution of cars (approximately) to the total income per day in percentage?", o:["68%","72%","75%","82%"], c:1, e:"All Cars daily = ₹11,520. Total daily = ₹15,980. Share = 11520÷15980×100 ≈ 72%."},
+  {s:"Data Interpretation", ctx:"c_vehicles", q:"What is the total profit earned by all the Autos in the month of April?", o:["1,92,600","1,62,900","1,29,600","1,69,200"], c:2, e:"3 Autos earn ₹4,320/day. April has 30 days. Total = 4320×30 = ₹1,29,600."},
+
+  // ── DATA INTERPRETATION – Bar Chart ──
+  {s:"Data Interpretation", ctx:"c_bar", q:"What was the percentage profit/loss of the companies M and N taken together?", o:["12% loss","10% loss","10% profit","There was no loss or profit"], c:2, e:"M: Inc=45, Exp=35 → profit 22%. N: Inc=50, Exp=40 → profit 20%. M+N combined: Inc=95, Exp=75. Profit = 20÷95×100 ≈ 10% profit."},
+  {s:"Data Interpretation", ctx:"c_bar", q:"In 2001, what was the approximate percentage of profit/loss of all the five companies taken together?", o:["4.65% profit","6.5% profit","4% loss","7% loss"], c:0, e:"All 5 total Inc=₹215L, Exp=₹205L. Profit = 10÷215×100 ≈ 4.65% profit."},
+  {s:"Data Interpretation", ctx:"c_bar", q:"Which company earned the maximum percentage profit in the year 2001?", o:["M","N","Q","P"], c:0, e:"M: profit = (45−35)÷45×100 = 22.2% — highest among all companies in 2001."},
+  {s:"Data Interpretation", ctx:"c_bar", q:"For the Company R, if the expenditure had increased by 50% in year 2001 from year 2000 and the income increased by 25% in year 2001 from year 2000. Then what was the profit percentage in the year 2000?", o:["10%","20%","25%","30%"], c:2, e:"R in 2001: Inc=50, Exp=45. Inc₂₀₀₀=50÷1.25=40, Exp₂₀₀₀=45÷1.5=30. Profit% in 2000 = 10÷40×100 = 25%."},
+  {s:"Data Interpretation", ctx:"c_bar", q:"If the income of the Company Q in 2000 was 10% less than its income in 2001 and the Company had earned a profit of 10 Lakhs in 2000, then what was its expenditure in 2000 (in Lakhs)?", o:["28","30","32","26"], c:3, e:"Q in 2001: Inc=40. Inc₂₀₀₀=40×0.9=36 (10% less). Profit₂₀₀₀=10L. Exp₂₀₀₀ = 36−10 = 26 Lakhs."},
+
+  // ── DATA INTERPRETATION – Poverty Line ──
+  {s:"Data Interpretation", ctx:"c_poverty", q:"If the male population below poverty line for the state R is 4 million, then what is the total population of the state R?", o:["40 million","48 million","50 million","60 million"], c:0, e:"R: 25% below poverty. Below M:F=2:3, so males = 2/5. Male below=4M → below pop=4×5/2=10M. Total = 10÷0.25=40 million."},
+  {s:"Data Interpretation", ctx:"c_poverty", q:"What will be the number of females above the poverty line in the state S, if it is known that the population of the state S is 100 million?", o:["57 million","45 million","36 million","48 million"], c:1, e:"S: 81% above poverty. Above M:F=4:5, females=5/9. With pop=100M: above=81M. Female above = 81×5/9 = 45 million."},
+  {s:"Data Interpretation", ctx:"c_poverty", q:"If the population of males below poverty line for the state Q is 2.4 million and that for the state T is 6 million, then what is the ratio of the total populations of the states Q and T?", o:["1:3","2:5","3:7","4:9"], c:0, e:"Q: male below=3/8×below_Q=2.4M → below_Q=6.4M → total_Q=32M. T: male below=5/8×below_T=6M → below_T=9.6M → total_T=96M. Ratio=1:3."},
+  {s:"Data Interpretation", ctx:"c_poverty", q:"If the male population above poverty line for the state P is 12 million, then what is the total population of the state P?", o:["40 million","50 million","60 million","70 million"], c:1, e:"P: 52% above poverty. Above M:F=6:7, males=6/13. Male above=12M → above=12×13/6=26M → total_P=26÷0.52=50 million."},
+  {s:"Data Interpretation", ctx:"c_poverty", q:"Using the answers obtained from above four questions, calculate the ratio of total population of P to the total population of R.", o:["3:5","5:4","5:6","6:7"], c:1, e:"Total P=50M (from Q69). Total R=40M (from Q66). P:R = 50:40 = 5:4."},
+
+  // ── LOGICAL REASONING ──
+  {s:"Logical Reasoning", q:"If in a certain code, TREE is written as UQFD, then how is LEAF written in that code?", o:["MFBG","MDBE","KDZE","MBZE"], c:1, e:"Code rule: alternate +1,−1 for each letter. T→U, R→Q, E→F, E→D. Applying to LEAF: L→M, E→D, A→B, F→E = MDBE."},
+  {s:"Logical Reasoning", q:"A man walks 1 km to East, then he turns to South and walks 5 kms. Again, he turns to East and walks 2 kms. After this, he turns to North and walks 9 kms. Now, how far is the man from the starting point?", o:["3 kms","4 kms","5 kms","7 kms"], c:2, e:"Net displacement: East=1+2=3km, North=9−5=4km. Distance = √(3²+4²) = √25 = 5 km."},
+  {s:"Logical Reasoning", q:"Using only 2, 5, 10, 25 and 50 paise coins, what will be the minimum number of coins required to pay exactly 78 paise, 69 paise and Rs 1.01 to three different persons?", o:["19","20","17","18"], c:0, e:"78p: 50+10+10+2+2+2+2=7 coins. 69p: 50+10+5+2+2=5 coins. 101p: 50+25+10+10+2+2+2=7 coins. Total = 7+5+7 = 19 coins."},
+  {s:"Logical Reasoning", q:"A test has 50 questions. A student scores 1 mark for a correct answer, −1/3 for a wrong answer and −1/6 for not attempting a question. If the net score of a student is 31, and he has not attempted 6 questions, then number of questions answered wrongly by that student is:", o:["6","12","3","9"], c:3, e:"Let wrong=w, correct=44−w. Score: (44−w)−w/3−6/6=31 → 43−4w/3=31 → 4w/3=12 → w=9 wrong answers."},
+  {s:"Logical Reasoning", q:"Here are some words translated from an artificial language: 'dionot' means Oak tree, 'blyonot' means Oak leaf, 'blycrin' means Maple leaf. Which word could mean 'Maple Syrup'?", o:["blymuth","hupponot","patricrin","wellbly"], c:2, e:"bly=leaf (common in blyonot & blycrin). onot=oak. crin=maple. di=tree. \'Maple Syrup\' needs \'crin\' (maple). \'patricrin\' contains crin → maple syrup."},
+  {s:"Logical Reasoning", q:"If the word 'EXAMINATION' is coded as 56149512965, then the word 'GOVERNMENT' is coded as:", o:["7645954552","7654694562","7645965426","7654964526"], c:0, e:"Code = digit sum of alphabet position. G(7)=7, O(15→6), V(22→4), E(5)=5, R(18→9), N(14→5), M(13→4), E=5, N=5, T(20→2) → 7645954552."},
+  {s:"Logical Reasoning", q:"A clock strikes once at 1 o'clock, twice at 2 o'clock and so on. If it takes 6 seconds to strike at 3 o'clock, then in an entire day of 24 hours, how much time is spent on striking of the Clock?", o:["5 minutes 12 seconds","4 minutes 6 seconds","3 minutes 20 seconds","5 minutes 32 seconds"], c:0, e:"3 strikes in 6 sec → each chime = 2 sec. In 24 hrs: total chimes = 2×(1+2+...+12) = 2×78=156. Time = 156×2 = 312 sec = 5 min 12 sec."},
+  {s:"Logical Reasoning", q:"There are two similar figures. Left: 102 (top), 09 (left), 90 (right), 201 (bottom). Right: 203 (top), 07 (left), 70 (right), ? (bottom). Find the missing number.", o:["280","303","362","382"], c:0, e:"Pattern: bottom = top + left + right. Left: 09+90+102=201 ✓. Right: 07+70+203=280."},
+  {s:"Logical Reasoning", q:"Which number should come next in the series: 46, 44, 40, 38, 34, ...?", o:["28","30","32","36"], c:2, e:"Two interleaved series: {46,40,34...} (−6) and {44,38,32...} (−6). After 34, next in sequence = 32 (from 2nd sub-series)."},
+  {s:"Logical Reasoning", q:"The pair PETAL : FLOWER has certain relationship to each other. Select the pair from the options given below with the same relationship.", o:["Pen : Paper","Engine : Car","Cat : Dog","Ball : Game"], c:1, e:"PETAL is a component/part of FLOWER. Similarly, ENGINE is a part of a CAR (component-whole relationship)."},
+  {s:"Logical Reasoning", ctx:"c_machine", q:"For X = 3, Y = 2 and N = 100, what is the value of Y when the machine stops?", o:["2","3","4","6"], c:3, e:"X=3,Y=2,N=100. Step1:(6,3)→Step2:(18,4)→Step3:(72,5)→Step4:(360,6). 360>100, machine stops. Y=6 when stopped."},
+  {s:"Logical Reasoning", ctx:"c_machine", q:"In the above question, what is the final value of X when the machine stops?", o:["6","20","72","360"], c:3, e:"From Q81: machine stops at Step 4 when X=360>100. Final X value = 360."},
+  {s:"Logical Reasoning", ctx:"c_machine", q:"In the above question, what is the value of X after Step 1?", o:["4","5","6","20"], c:2, e:"Step 1: X=3×2=6, Y=2+1=3. Value of X after Step 1 = 6."},
+  {s:"Logical Reasoning", ctx:"c_machine", q:"If the value of N is changed to 500, what would be the final value of X?", o:["3160","2500","1560","2160"], c:3, e:"N=500: (6,3)→(18,4)→(72,5)→(360,6)→(2160,7). 2160>500, stops. Final X = 2160."},
+  {s:"Logical Reasoning", ctx:"c_machine", q:"If X = 2, Y = 3 and N = 500, what would be the value of X when the value of Y is 7?", o:["300","360","720","860"], c:2, e:"X=2,Y=3,N=500: Step1:(6,4)→Step2:(24,5)→Step3:(120,6)→Step4:(720,7). Y=7 when X=720."},
+  {s:"Logical Reasoning", q:"Complete the series: CKDL, EKFL, GKHL, ______, KKLL from the options given below.", o:["IJKL","MNOP","MNPQ","IKJL"], c:3, e:"Pattern: Position 1 → +2 each: C,E,G,I,K. Position 2 → constant K. Position 3 → +2 each: D,F,H,J,L. Position 4 → constant L. Missing = IKJL."},
+  {s:"Logical Reasoning", q:"The pair PAIN : SEDATIVE has certain relationship to each other. Select the pair which has the same relationship.", o:["comfort : stimulant","grief : consolation","trance : narcotic","ache : extraction"], c:1, e:"PAIN → SEDATIVE (sedative relieves/treats pain). GRIEF → CONSOLATION (consolation relieves grief). Same remedy-for-ailment relationship."},
+  {s:"Logical Reasoning", q:"Pointing to a woman, a man said, 'Her father is the only son of my father.' How is the man related to the woman?", o:["Brother","Grand father","Father","Son"], c:2, e:"\'Only son of my father\' = the man himself. So \'her father\' = the man. The man is the woman\'s Father."},
+  {s:"Logical Reasoning", q:"Arrange the following words in a meaningful sequence: 1. Cow  2. Grass  3. Milk  4. Curd", o:["1, 3, 2, 4","4, 3, 2, 1","3, 4, 1, 2","2, 1, 3, 4"], c:3, e:"Natural life sequence: Grass (2) grows → Cow (1) eats grass → Cow gives Milk (3) → Milk becomes Curd (4). Sequence = 2,1,3,4."},
+  {s:"Logical Reasoning", q:"A man walks 5 km toward south and then turns to the right. After walking 3 km, he turns to the left and walks 5 km. Now, in which direction is he from the starting place?", o:["South","South-West","North-East","West"], c:1, e:"Start(0,0)→South 5km→(0,−5)→Right turn=West 3km→(−3,−5)→Left turn=South 5km→(−3,−10). End point is South-West of starting point."},
+  {s:"Logical Reasoning", q:"Pick the odd one out from the given pair of words.", o:["Docile : Submissive","Stringent : Flexible","Steadfast : Irresolute","Monotonous : Exciting"], c:0, e:"All other pairs (Stringent:Flexible, Steadfast:Irresolute, Monotonous:Exciting) are antonyms. Docile:Submissive are synonyms — the odd one out."},
+  {s:"Logical Reasoning", q:"If 'HARYANA' is written as '8197151' in a certain code, then how is 'DELHI' written in that code?", o:["53289","45389","34589","56789"], c:1, e:"Digit sum of alphabet position: H(8)=8, A(1)=1, R(18→9), Y(25→7), A=1, N(14→5), A=1 → HARYANA=8197151 ✓. DELHI: D(4)=4, E(5)=5, L(12→3), H=8, I(9)=9 → 45389."},
+  {s:"Logical Reasoning", q:"Choose the letter pair which is different from others in the group.", o:["BD","IK","PN","SU"], c:2, e:"BD, IK, SU all skip one letter going FORWARD (B→C→D, etc.). PN skips one letter going BACKWARD (P→O→N). PN is the odd one out."},
+  {s:"Logical Reasoning", q:"Find the missing letters in the series: DFH, HJL, LNP, __________, TVX from the options given below.", o:["DTV","NRT","PRT","RQS"], c:2, e:"Starting letter +4 each group: D→H→L→P→T. Within each group: start, start+2, start+4. After LNP: P,R,T = PRT. Confirmed: PRT→TVX ✓."},
+  {s:"Logical Reasoning", q:"Rita told Mani 'The girl I met yesterday at the beach was the youngest daughter of the brother of my friend's mother.' How is the girl related to Rita's friend?", o:["Cousin","Daughter","Mother","Aunt"], c:0, e:"Rita\'s friend\'s mother\'s brother = uncle of Rita\'s friend. His youngest daughter = cousin of Rita\'s friend."},
+  {s:"Logical Reasoning", q:"Ram is facing north. He then turns 45° in the clockwise direction and then again turns 180° in the same direction. He then turns 45° in the anti-clockwise direction. Find the direction he is facing now.", o:["East","West","North","South"], c:3, e:"North →+45°CW=NE →+180°CW=SW →−45°ACW=S (NE+180°=SW; SW−45°=S). Ram faces South."},
+  {s:"Logical Reasoning", q:"A dice is numbered from 1 to 6 in different ways. If 1 is adjacent to 2, 3 and 5, then which one of the following options is necessarily true?", o:["1 is adjacent to 4","2 is adjacent to 5","1 is adjacent to 6","4 is adjacent to 6"], c:3, e:"On a cube each face has 4 adjacent and 1 opposite face. If 1 is adjacent to 2,3,5 (3 faces), its 4th adjacent is either 4 or 6, and it is opposite the other. In both cases 4 and 6 are neither both adjacent to 1 nor opposite to each other — so 4 and 6 must be adjacent to each other."},
+  {s:"Logical Reasoning", ctx:"c_roommates", q:"Which day does Upen do his task?", o:["Friday","Thursday","Tuesday","Monday"], c:1, e:"Mopping=Thu, Laundry=Fri not Upen, Ranveer=Mon, Tiger=Wed, Salman=dusting not Mon/Fri/Thu → Salman=Tue. Remaining Upen=Thu → Upen does Mopping on Thursday."},
+  {s:"Logical Reasoning", ctx:"c_roommates", q:"What task does Upen do?", o:["Mopping","Laundry","Sweeping","Dusting"], c:0, e:"From puzzle solution: Upen is scheduled for Thursday, which is assigned Mopping. So Upen does Mopping."},
+  {s:"Logical Reasoning", ctx:"c_roommates", q:"Which day does Salman do his task?", o:["Friday","Thursday","Tuesday","Monday"], c:2, e:"Salman does dusting, not Mon/Fri, not Thu (that\'s mopping). Tiger has Wed. Remaining days for Salman = Tue. Salman works on Tuesday."},
+
+  // ── ARITHMETIC ──
+  {s:"Arithmetic", q:"What is the value of the following expression: [26 + {42 × (23 − 20) + 2 − (2 × (5 × 80 − 100)) + 16 − 4}]?", o:["−434","434","−443","−453"], c:0, e:"26+{42×3+2−2×(400−100)+16−4} = 26+{126+2−600+12} = 26+{−460} = −434."},
+  {s:"Arithmetic", q:"What is the number when multiplied by 16 increases by 540?", o:["30","36","42","46"], c:1, e:"Let n be the number. 16n−n=540 → 15n=540 → n=36. (16×36=576; 36+540=576 ✓)"},
+  {s:"Arithmetic", q:"What is the difference in the place value of 5 in the numeral 754853?", o:["45000","49500","49940","49950"], c:3, e:"In 754853: first 5 is at ten-thousands place (value=50,000); second 5 is at tens place (value=50). Difference = 50,000−50 = 49,950."},
+  {s:"Arithmetic", q:"If two-third of three-fourth of a number is 34, then what is the value of 20% of that number?", o:["13","13.6","14","14.6"], c:1, e:"(2/3)×(3/4)×x=34 → (1/2)x=34 → x=68. 20% of 68 = 0.20×68 = 13.6."},
+  {s:"Arithmetic", q:"If x = 0.̄84181 is expressed as a fraction in the lowest terms, then the denominator exceeds the numerator by:", o:["15803","18503","13580","10583"], c:1, e:"x=0.8̄4̄1̄8̄1̄ (bar over 81): x=0.8418181... Multiply by 10000→8418.181..., by 100→841.818... Subtract: 9900x=8418−841+... = 7577. Fraction: denominator−numerator = 18503."},
+  {s:"Arithmetic", q:"The approximate value of 0.4 × 0.4 + 0.04 × 0.04 + 0.04 is:", o:["0.16","0.20","0.38","0.46"], c:1, e:"0.4×0.4=0.16; 0.04×0.04=0.0016; sum+0.04 = 0.16+0.0016+0.04 = 0.2016 ≈ 0.20."},
+  {s:"Arithmetic", q:"The population of a town is decreasing at a rate of 10% per annum. If the population 2 years ago was 20,000, then what is the present population?", o:["15,000","15,200","16,000","16,200"], c:3, e:"Population decreases 10%/year. After 2 years: 20000×0.9×0.9 = 20000×0.81 = 16,200."},
+  {s:"Arithmetic", q:"Anil's salary was Rs.18,000. An increase of 20% each in two consecutive years is equal to a single increment of what percentage?", o:["22%","32%","40%","44%"], c:3, e:"Two 20% increases: 1.2×1.2=1.44 → net increase = 44% (not 40%, because second increase also applies to the first increment)."},
+  {s:"Arithmetic", q:"A certain amount of money was invested on simple interest at a certain rate for 2 years. If it had been invested at 4% higher rate, then it would have fetched Rs.480 more. Then what is the amount of money invested?", o:["Rs.6,500","Rs.6,000","Rs.5,600","Rs.5,300"], c:1, e:"Extra interest = P×4×2÷100 = 8P/100 = 480 → P = 480×100÷8 = ₹6,000."},
+  {s:"Arithmetic", q:"On lending a certain sum of money on compound interest, one gets Rs.9050 in 2 years and Rs.9500 in 3 years. What is the rate of interest (approximately)?", o:["6%","5.5%","5%","4.5%"], c:2, e:"Interest in 3rd year = 9500−9050=₹450 earned on the 2-year amount 9050. Rate = 450÷9050×100 ≈ 4.97% ≈ 5%."},
+  {s:"Arithmetic", q:"X's and Y's shares in a business are in the ratio of 5 : 3. If X has invested Rs.70,000 for 12 months, then for what period of time Y has invested Rs.60,000?", o:["6.4 months","7.4 months","8.4 months","9.4 months"], c:2, e:"Investment ratio = P×t. X: 70000×12=840000. Y: 60000×t. Ratio 5:3 → 840000:(60000t)=5:3 → t=840000×3÷(60000×5)=8.4 months."},
+  {s:"Arithmetic", q:"The sum of the present age of mother and her son is 60 years. Six years ago, the age of the mother was five times the age of her son. What will be the age of her son after 6 years?", o:["23 years","22 years","21 years","20 years"], c:3, e:"Son\'s age=s, mother=60−s. Six years ago: (54−s)=5(s−6) → 54−s=5s−30 → 84=6s → s=14. After 6 years: 14+6=20 years."},
+  {s:"Arithmetic", q:"The day on 5th April of a year will be the same day on 5th of which month of the same year?", o:["5th June","5th July","5th August","5th October"], c:1, e:"April 5 to July 5: April remaining=25, May=31, June=30, July 5 = 91 days = 13 complete weeks → same weekday."},
+  {s:"Arithmetic", q:"A man swims 12 km downstream and 10 km upstream. If he takes 2 hours each time, then what is the speed of the stream?", o:["1.5 km/hr","1.7 km/hr","0.7 km/hr","0.5 km/hr"], c:3, e:"Downstream speed=12÷2=6 km/h. Upstream speed=10÷2=5 km/h. Stream speed=(6−5)÷2=0.5 km/h."},
+  {s:"Arithmetic", q:"How many times do the hands of a clock coincide in a day (or 24 hours)?", o:["24","23","22","21"], c:2, e:"In 12 hours, the hands coincide 11 times (not 12, because they start together at 12:00). In 24 hours = 22 times."},
+  {s:"Arithmetic", q:"Sachin scored a century which included 3 fours and 8 sixes. As a result, what percentage of his total score did Sachin score by running between the wickets?", o:["40","45","50","55"], c:0, e:"3 fours=12 runs, 8 sixes=48 runs. Boundary runs=60. Runs by running=100−60=40. As % of 100 = 40%."},
+  {s:"Arithmetic", q:"A pipe can fill a tank in 6 hours and another pipe can empty the tank in 12 hours. If both the pipes are opened at the same time, then the tank can be filled in how many hours?", o:["10 hours","12 hours","14 hours","16 hours"], c:1, e:"Fill rate=1/6 tank/hr, empty rate=1/12 tank/hr. Net=1/6−1/12=1/12. Time to fill=12 hours."},
+  {s:"Arithmetic", q:"A man purchases a TV for Rs.8,000 and sells it at 10% loss. What is the selling price of the T.V.?", o:["Rs.7,200","Rs.7,000","Rs.6,900","Rs.6,500"], c:0, e:"Selling price at 10% loss = 8000×(1−0.10) = 8000×0.90 = ₹7,200."},
+  {s:"Arithmetic", q:"A car takes 2 hours to reach a destination by travelling at the speed of 60 km/hr. How long (in hours) will it take when the car travels at the speed of 80 km/hr?", o:["1¼","1½","1⅓","1⅖"], c:1, e:"Distance=60×2=120 km. At 80 km/h: time=120÷80=1.5 hours=1½ hours."},
+  {s:"Arithmetic", q:"A train is moving at 120 km/hr. The length of the train is 150 meters. How long will it take to cross a platform of length 100 meters?", o:["7.5 seconds","10 seconds","20 seconds","25 seconds"], c:0, e:"Total length=150+100=250m. Speed=120 km/h=100/3 m/s. Time=250÷(100/3)=250×3/100=7.5 seconds."},
+  {s:"Arithmetic", q:"P can do a job in 12 days and Q can do the same job in 10 days. With the help of R, they can do the same job in 4 days. In how many days R alone can do this job?", o:["12 days","13 days","14 days","15 days"], c:3, e:"1/12+1/10+1/R=1/4. LCM 60: 5/60+6/60+1/R=15/60 → 1/R=4/60=1/15 → R=15 days alone."},
+  {s:"Arithmetic", q:"A shopkeeper mixes 60 kg of sugar priced Rs.30 per kg with 90 kg of sugar priced Rs.40 per kg. At what rate he must sell the mixture to gain 20%?", o:["Rs.30 per kg","Rs.34 per kg","Rs.38 per kg","Rs.43.2 per kg"], c:3, e:"Total cost=60×30+90×40=₹5,400. Per kg=5400÷150=₹36. At 20% profit: 36×1.2=₹43.2."},
+  {s:"Arithmetic", q:"If (√3)⁵ × 9² = 3ˣ × 3√3, then x equals to:", o:["3","4","5","6"], c:2, e:"(√3)⁵×9²=3^(5/2)×3⁴=3^(13/2). 3^x×3^(3/2)=3^(x+3/2). So 13/2=x+3/2 → x=5."},
+  {s:"Arithmetic", q:"The LCM of two prime numbers x & y is 161. If x > y, then the value of 15y − 7x is:", o:["−32","−56","38","74"], c:1, e:"161=7×23 (both prime). x=23, y=7. 15y−7x = 15(7)−7(23) = 105−161 = −56."},
+  {s:"Arithmetic", q:"A blanket, when bleached, decreases in length by 20% and in breadth by 15%. What is the percentage decrease in its area?", o:["32%","35%","42%","45%"], c:0, e:"New area=(1−0.20)L×(1−0.15)B=0.80×0.85×LB=0.68LB. Decrease=(1−0.68)×100=32%."},
+  {s:"Arithmetic", q:"A bag contains Rs.410 in the form of Rs.5, Rs.2 and Re.1 coins. If the number of coins is in the ratio 4 : 6 : 9 respectively, then what is the number of 2 rupees coins?", o:["40","50","60","70"], c:2, e:"Coins: 4k(₹5)+6k(₹2)+9k(₹1). Value: 20k+12k+9k=41k=410 → k=10. ₹2 coins=6×10=60."},
+  {s:"Arithmetic", q:"In a 100 meters race, P covers the distance in 36 seconds and Q covers in 45 seconds. In this race, P beats Q by:", o:["9 meters","20 meters","22.5 meters","25 meters"], c:1, e:"When P finishes 100m in 36 sec, Q has covered 100×(36/45)=80m. P beats Q by 100−80=20 meters."},
+  {s:"Arithmetic", q:"How many numbers from 1 to 20 are either a multiple of 3 or 5?", o:["9","8","6","5"], c:0, e:"Multiples of 3 (1−20): 3,6,9,12,15,18 = 6. Multiples of 5: 5,10,15,20 = 4. LCM 15 counted twice: subtract 1. Total=6+4−1=9."},
+  {s:"Arithmetic", q:"What is the length of the longest rod that can be placed in a room 30 meters long, 24 meters broad and 18 meters high?", o:["30 meters","15√2 meters","30√2 meters","60 meters"], c:2, e:"Space diagonal=√(l²+b²+h²)=√(30²+24²+18²)=√(900+576+324)=√1800=30√2 meters."},
+  {s:"Arithmetic", q:"The numerator of a fraction is 3 less than the denominator. If the numerator be made 3 times and 20 is added to the denominator, the fraction becomes 1/8. What is the fraction?", o:["1/4","2/5","5/8","4/7"], c:0, e:"Let numerator=n, denominator=n+3. Given: 3n÷(n+3+20)=1/8 → 24n=n+23 → 23n=23 → n=1. Fraction=1/(1+3)=1/4."},
+
+  // ── COMPUTER AND INTERNET AWARENESS ──
+  {s:"Computer Awareness", q:"IPv4 address is:", o:["8 bit","16 bit","32 bit","64 bit"], c:2, e:"IPv4 uses a 32-bit address (e.g., 192.168.0.1), providing about 4.3 billion unique addresses. IPv6 uses 128-bit."},
+  {s:"Computer Awareness", q:"Which of the following is used to create or design a web page?", o:["HTML","HTTP","PPP","WWW"], c:0, e:"HTML (HyperText Markup Language) is the standard markup language for creating and structuring web pages."},
+  {s:"Computer Awareness", q:"An identifier that sends and receives information across the Internet is called:", o:["IP address","www","Network","URL"], c:0, e:"An IP (Internet Protocol) address is a unique numerical identifier assigned to each device to send and receive data over the internet."},
+  {s:"Computer Awareness", q:"What is the full form of NIC?", o:["Network Interconnection Card","Network Internet Card","Network Interface Card","Network Intra Card"], c:2, e:"NIC = Network Interface Card — the hardware component that physically connects a computer to a network."},
+  {s:"Computer Awareness", q:"Which view allows to modify table's structure in Access?", o:["Design view","Datasheet view","Pivot table view","Pivot Chart view"], c:0, e:"Design View in MS Access allows you to modify a table\'s structure: add/remove fields, change data types, set primary keys."},
+  {s:"Computer Awareness", q:"Which key stroke moves the active cell towards left in Access table?", o:["F2","F5","Tab","Shift + Tab"], c:3, e:"In an MS Access table, Shift+Tab moves the cursor to the previous (left) cell, while Tab moves it to the next cell."},
+  {s:"Computer Awareness", q:"Which combination of key zooms the content of active cell in Access table?", o:["Ctrl + F2","Ctrl + F5","Shift + F2","Shift + F5"], c:2, e:"Shift+F2 opens the Zoom box in MS Access, which displays the full content of a cell for easier viewing and editing."},
+  {s:"Computer Awareness", q:"In MS Access, form dialog may be created using ________ menu.", o:["Create > More Forms > Form Wizard","Create > More Forms > Data Sheet","Create > More Forms > Modal Dialog","Create > Blank Form"], c:0, e:"In MS Access: Create tab → More Forms → Form Wizard opens the guided dialog to create a form."},
+  {s:"Computer Awareness", q:"To open the existing presentation, press:", o:["Ctrl + L","Ctrl + N","Ctrl + A","Ctrl + O"], c:3, e:"Ctrl+O is the universal \'Open\' shortcut in MS Office applications, including PowerPoint, to open an existing presentation."},
+  {s:"Computer Awareness", q:"The File that consists of readymade styles that we can easily use for our presentation is known as:", o:["Pre formatting","Template","Wizard","AutoStyle"], c:1, e:"A Template file (.potx in PowerPoint) stores predefined slide layouts, themes, fonts, and colors for reuse in presentations."},
+  {s:"Computer Awareness", q:"In Microsoft PowerPoint, in order to see all the slides on one screen use:", o:["view slide sorter","view slide","view master","view slide show"], c:0, e:"View → Slide Sorter shows all slides as thumbnails on one screen, making it easy to rearrange or delete slides."},
+  {s:"Computer Awareness", q:"Which is the menu command to recolor a picture on a slide?", o:["Insert → Picture → Recolor","Tools → Picture → Recolor","Format → Picture → Recolor","Edit → Picture → Recolor"], c:2, e:"To recolor a picture in PowerPoint: select the image → Format tab → Picture → Recolor option."},
+  {s:"Computer Awareness", q:"How can you update the values of formula cells if Auto Calculate mode of Excel is disabled?", o:["F8","F9","F10","F11"], c:1, e:"F9 in Excel forces recalculation of all formulas in the workbook when Automatic Calculation mode is disabled."},
+  {s:"Computer Awareness", q:"You can convert existing Excel worksheet data and charts to an HTML document by using:", o:["FTP wizard","Internet assistant wizard","Intranet wizard","Import wizard"], c:1, e:"Internet Assistant Wizard in MS Excel converts spreadsheet data and charts into HTML format for publishing on the web."},
+  {s:"Computer Awareness", q:"What is the short cut key to highlight the entire column in Excel?", o:["Ctrl + C","Ctrl + Enter","Ctrl + Page Up","Ctrl + Space Bar"], c:3, e:"Ctrl+Space Bar selects the entire column of the currently active cell in an Excel worksheet."},
+  {s:"Computer Awareness", q:"Which of the following is an example of Page Orientation?", o:["Landscape","Subscript","Superscript","A4"], c:0, e:"Page Orientation specifies whether a page prints/displays horizontally (Landscape) or vertically (Portrait). Landscape is an example."},
+  {s:"Computer Awareness", q:"You can Select all the text in MS Word document by:", o:["Ctrl + S","Ctrl + A","Ctrl + V","Ctrl + I"], c:1, e:"Ctrl+A is the \'Select All\' shortcut in MS Word (and most applications), selecting all text in the document."},
+  {s:"Computer Awareness", q:"How can you apply exactly the same formatting you did to another text in MS-Word?", o:["Copy the text and paste in new location. Then type the new text again","Copy the text and click on Paste Special tool in new place","Select the text then click on Format Painter and select the new text","All of above"], c:2, e:"Format Painter (paintbrush icon on Home tab) copies the formatting from selected text and lets you apply it elsewhere with a single click."},
+  {s:"Computer Awareness", q:"To use your keyboard instead of the mouse to select tools on the ribbon, you display the KeyTips by pressing the ________ key.", o:["Alt","Ctrl","Shift + Enter","Alt + Enter"], c:0, e:"Pressing the Alt key in MS Office displays KeyTips — letter labels on ribbon buttons so you can activate them using only the keyboard."},
+  {s:"Computer Awareness", q:"If you need to change the typeface of a document, which menu will you choose?", o:["Edit","View","Format","Tools"], c:2, e:"The Format menu in MS Word contains the Font option (and other formatting tools) to change the typeface, size, color, and style of text."}
+];
+
+// ─── QUIZ STATE ──────────────────────────────────────────────
+let current = 0;
+let answers  = new Array(questions.length).fill(null); // null=unanswered, index=chosen
+let reviewed = false;
+
+// ─── RENDER ──────────────────────────────────────────────────
+function render() {
+  const q = questions[current];
+
+  // Update top bar
+  document.getElementById('q-counter').innerHTML = `Q${current+1} <span>/ ${questions.length}</span>`;
+  document.getElementById('section-badge').textContent = q.s;
+  const pct = ((current + 1) / questions.length * 100).toFixed(1);
+  document.getElementById('progress-fill').style.width = pct + '%';
+
+  // Context
+  const ctxPanel = document.getElementById('context-panel');
+  if (q.ctx && contexts[q.ctx]) {
+    ctxPanel.innerHTML = contexts[q.ctx];
+    ctxPanel.style.display = 'block';
+  } else {
+    ctxPanel.style.display = 'none';
+  }
+
+  // Question
+  document.getElementById('q-num').textContent = `Question ${current + 1}`;
+  document.getElementById('q-text').textContent = q.q;
+
+  // Scroll to top
+  document.getElementById('scroll-area').scrollTop = 0;
+
+  // Options
+  const labels = ['A','B','C','D'];
+  const container = document.getElementById('options-container');
+  container.innerHTML = '';
+  const chosen = answers[current];
+
+  q.o.forEach((opt, i) => {
+    const btn = document.createElement('button');
+    btn.className = 'opt-btn';
+    btn.disabled = chosen !== null;
+
+    let extraClass = '';
+    if (chosen !== null) {
+      if (i === q.c) extraClass = ' correct';
+      else if (i === chosen && chosen !== q.c) extraClass = ' wrong';
+    } else if (chosen === i) {
+      extraClass = ' selected';
+    }
+    btn.className = 'opt-btn' + extraClass;
+
+    btn.innerHTML = `<span class="opt-label">${labels[i]}</span><span>${opt}</span>`;
+    btn.addEventListener('click', () => selectAnswer(i));
+    container.appendChild(btn);
+  });
+
+  // Feedback
+  renderFeedback();
+
+  // Score pill
+  updateScore();
+  updateSectionHighlight();
+
+  // Prev button state
+  document.getElementById('prev-btn').style.opacity = current === 0 ? '0.4' : '1';
+  document.getElementById('prev-btn').disabled = current === 0;
+
+  // Next button text
+  const nextBtn = document.getElementById('next-btn');
+  if (current === questions.length - 1) {
+    nextBtn.textContent = '✔ Finish';
+  } else {
+    nextBtn.textContent = 'Next →';
+  }
+}
+
+function renderFeedback() {
+  const fb = document.getElementById('feedback');
+  const chosen = answers[current];
+  if (chosen === null) {
+    fb.className = 'feedback';
+    // Hide explain panel when no answer
+    document.getElementById('explain-panel').style.display = 'none';
+    return;
+  }
+  const q = questions[current];
+  const labels = ['A','B','C','D'];
+  if (chosen === q.c) {
+    fb.textContent = `✅ Correct! The answer is (${labels[q.c]}) ${q.o[q.c]}`;
+    fb.className = 'feedback show ok';
+  } else {
+    fb.textContent = `❌ Wrong! Correct answer is (${labels[q.c]}) ${q.o[q.c]}`;
+    fb.className = 'feedback show err';
+  }
+  // Show explain panel if explanation exists
+  if (q.e) {
+    const panel = document.getElementById('explain-panel');
+    panel.style.display = 'block';
+    document.getElementById('explain-body').textContent = q.e;
+    // Collapse it on each new answer
+    document.getElementById('explain-body').style.display = 'none';
+    document.getElementById('explain-arrow').classList.remove('open');
+  }
+}
+
+let explainOpen = false;
+function toggleExplain() {
+  explainOpen = !explainOpen;
+  document.getElementById('explain-body').style.display = explainOpen ? 'block' : 'none';
+  document.getElementById('explain-arrow').classList.toggle('open', explainOpen);
+}
+
+function selectAnswer(idx) {
+  if (answers[current] !== null) return;
+  answers[current] = idx;
+  render();
+}
+
+function navigate(dir) {
+  const next = current + dir;
+  if (next < 0) return;
+  if (next >= questions.length) {
+    showResult();
+    return;
+  }
+  explainOpen = false;
+  current = next;
+  render();
+}
+
+function updateScore() {
+  let correct = 0, total = 0;
+  answers.forEach((a, i) => {
+    if (a !== null) {
+      total++;
+      if (a === questions[i].c) correct++;
+    }
+  });
+  document.getElementById('score-pill').textContent = `${correct} / ${total}`;
+}
+
+// ─── RESULT SCREEN ───────────────────────────────────────────
+function showResult() {
+  document.getElementById('scroll-area').style.display = 'none';
+  document.getElementById('bottom-nav').style.display = 'none';
+  document.getElementById('topbar').style.display = 'none';
+  document.getElementById('section-switcher').style.display = 'none';
+  const rs = document.getElementById('result-screen');
+  rs.classList.add('show');
+
+  let correct = 0, wrong = 0, skip = 0;
+  answers.forEach((a, i) => {
+    if (a === null) skip++;
+    else if (a === questions[i].c) correct++;
+    else wrong++;
+  });
+
+  document.getElementById('final-score').textContent = correct;
+  document.getElementById('final-total').textContent = `/ ${questions.length}`;
+  document.getElementById('r-correct').textContent = correct;
+  document.getElementById('r-wrong').textContent = wrong;
+  document.getElementById('r-skip').textContent = skip;
+
+  const pct = Math.round(correct / questions.length * 100);
+  let emoji = '😐';
+  if (pct >= 80) emoji = '🏆';
+  else if (pct >= 60) emoji = '🎯';
+  else if (pct >= 40) emoji = '📚';
+  document.getElementById('result-emoji').textContent = emoji;
+  document.getElementById('result-sub').textContent = `Score: ${pct}% — OSSC CGL 2023 Preliminary`;
+
+  // Dot nav
+  const dotNav = document.getElementById('dot-nav');
+  dotNav.innerHTML = '';
+  answers.forEach((a, i) => {
+    const dot = document.createElement('div');
+    dot.className = 'q-dot' + (a !== null ? ' answered' : '');
+    dot.textContent = i + 1;
+    dot.title = a === null ? 'Skipped' : (a === questions[i].c ? '✓ Correct' : '✗ Wrong');
+    dot.style.background = a === null ? '#F5F5F4' : (a === questions[i].c ? '#DCFCE7' : '#FEE2E2');
+    dot.style.borderColor = a === null ? '#E7E5E4' : (a === questions[i].c ? '#16A34A' : '#DC2626');
+    dot.style.color = a === null ? '#78716C' : (a === questions[i].c ? '#15803D' : '#B91C1C');
+    dot.addEventListener('click', () => jumpTo(i));
+    dotNav.appendChild(dot);
+  });
+}
+
+function jumpTo(idx) {
+  reviewed = true;
+  document.getElementById('result-screen').classList.remove('show');
+  document.getElementById('scroll-area').style.display = 'block';
+  document.getElementById('bottom-nav').style.display = 'flex';
+  document.getElementById('topbar').style.display = 'block';
+  document.getElementById('section-switcher').style.display = 'block';
+  current = idx;
+  render();
+}
+
+function reviewAnswers() {
+  jumpTo(0);
+}
+
+function restart() {
+  answers = new Array(questions.length).fill(null);
+  current = 0;
+  reviewed = false;
+  document.getElementById('result-screen').classList.remove('show');
+  document.getElementById('scroll-area').style.display = 'block';
+  document.getElementById('bottom-nav').style.display = 'flex';
+  document.getElementById('topbar').style.display = 'block';
+  document.getElementById('section-switcher').style.display = 'block';
+  render();
+}
+
+// ─── SECTION SWITCHER ─────────────────────────────────────────────────────
+const sectionStarts = [0, 40, 70, 100, 130];
+let switcherMinimized = true;
+
+function toggleSwitcher() {
+  switcherMinimized = !switcherMinimized;
+  const el = document.getElementById('section-switcher');
+  if (switcherMinimized) el.classList.add('minimized');
+  else el.classList.remove('minimized');
+}
+
+function jumpToSection(idx) {
+  current = idx;
+  switcherMinimized = true;
+  document.getElementById('section-switcher').classList.add('minimized');
+  render();
+}
+
+function updateSectionHighlight() {
+  let secIdx = 0;
+  for (let i = sectionStarts.length - 1; i >= 0; i--) {
+    if (current >= sectionStarts[i]) { secIdx = i; break; }
+  }
+  document.querySelectorAll('.sec-btn').forEach((btn, i) => {
+    btn.classList.toggle('active-sec', i === secIdx);
+  });
+}
+
+// ─── INSTRUCTION SCREEN ───────────────────────────────────────
+function startQuiz() {
+  const instr = document.getElementById('instruction-screen');
+  instr.classList.add('hide');
+  setTimeout(() => { instr.style.display = 'none'; }, 350);
+}
+
+// ─── INIT ────────────────────────────────────────────────────
+render();
+</script>
+</body>
+</html>
